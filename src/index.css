@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+:root {
+  --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter Tight', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+@theme {
+  --font-sans: var(--font-text);
+  --font-mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(120% 70% at 50% 0%, #DCEBFF 0%, rgba(220,235,255,0) 60%), radial-gradient(90% 60% at 100% 100%, #B9D2F7 0%, rgba(185,210,247,0) 70%), linear-gradient(180deg, #CFE1F8 0%, #BFD6F5 100%);
+}

@@ -1,0 +1,230 @@
+/*
+ * OTP Verification — visual layer.
+ * State colours are driven by numeric CSS variables that GSAP tweens:
+ *   --t  0→1  success tone (per slot)      --e  0→1  error tone (per slot)
+ *   --glow 0→1 card glow strength           --glow-c card glow colour
+ * No CSS keyframes / transitions here: all motion is driven by GSAP and Motion.
+ */
+.sl-otp {
+  --ok: #22c55e;
+  --ok-ink: #15803d;
+  --ok-tint: #e9fbf0;
+  --err: #ef4444;
+  --err-ink: #b91c1c;
+  --err-tint: #fef0f0;
+
+  --card-top: #ffffff;
+  --card-bottom: #f6f6f9;
+  --card-ring: rgba(17, 17, 34, 0.06);
+  --ink: #0b0b12;
+  --ink-2: #5d5f6d;
+  --ink-3: #9a9caa;
+  --slot-bg: #f4f5f8;
+  --slot-border: #e3e4ea;
+  --slot-ink: #0b0b12;
+  --slot-inner: inset 0 1.5px 2px rgba(16, 18, 40, 0.07), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+  --slot-outer: 0 1px 0 rgba(255, 255, 255, 1);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 55%);
+
+  --glow: 0;
+  --glow-c: var(--ok);
+
+  position: relative;
+  width: 380px;
+  padding: 34px 28px 28px;
+  border-radius: 34px;
+  font-family: var(--font-text);
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bottom) 100%);
+  box-shadow:
+    0 0 0 1px var(--card-ring),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 1px 2px rgba(20, 20, 50, 0.04),
+    0 10px 20px -8px rgba(20, 24, 60, 0.1),
+    0 40px 70px -26px rgba(24, 34, 90, 0.32),
+    0 0 calc(var(--glow) * 90px) calc(var(--glow) * 6px) color-mix(in srgb, var(--glow-c) calc(var(--glow) * 42%), transparent);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.sl-otp[data-theme='dark'] {
+  --ok-ink: #4ade80;
+  --ok-tint: #12301f;
+  --err-ink: #f87171;
+  --err-tint: #3a1618;
+
+  --card-top: #25252b;
+  --card-bottom: #19191d;
+  --card-ring: rgba(255, 255, 255, 0.07);
+  --ink: #f5f5f7;
+  --ink-2: #a1a1ab;
+  --ink-3: #6e6e78;
+  --slot-bg: #141417;
+  --slot-border: #34343b;
+  --slot-ink: #f5f5f7;
+  --slot-inner: inset 0 1.5px 3px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --slot-outer: 0 1px 0 rgba(255, 255, 255, 0.06);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 55%);
+  box-shadow:
+    0 0 0 1px var(--card-ring),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 14px 28px -10px rgba(0, 0, 0, 0.55),
+    0 50px 90px -30px rgba(0, 0, 0, 0.8),
+    0 0 calc(var(--glow) * 90px) calc(var(--glow) * 6px) color-mix(in srgb, var(--glow-c) calc(var(--glow) * 45%), transparent);
+}
+
+.sl-otp__title {
+  font-family: var(--font-display);
+  font-size: 25px;
+  line-height: 30px;
+  font-weight: 650;
+  letter-spacing: -0.022em;
+}
+
+.sl-otp__sub {
+  font-size: 14.5px;
+  line-height: 20px;
+  color: var(--ink-2);
+  letter-spacing: -0.006em;
+}
+
+/* --- slots ---------------------------------------------------------------- */
+.sl-otp__slot {
+  --t: 0;
+  --e: 0;
+  position: absolute;
+  top: 0;
+  width: 46px;
+  height: 58px;
+  border-radius: 16px;
+  border: 1px solid
+    color-mix(
+      in oklab,
+      color-mix(in oklab, var(--slot-border), var(--ok) calc(var(--t) * 100%)),
+      var(--err) calc(var(--e) * 100%)
+    );
+  background-color: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--slot-bg), var(--ok-tint) calc(var(--t) * 100%)),
+    var(--err-tint) calc(var(--e) * 100%)
+  );
+  color: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--slot-ink), var(--ok-ink) calc(var(--t) * 100%)),
+    var(--err-ink) calc(var(--e) * 100%)
+  );
+  box-shadow:
+    var(--slot-inner),
+    var(--slot-outer),
+    0 0 0 calc((var(--t) + var(--e)) * 4px)
+      color-mix(in srgb, color-mix(in srgb, var(--ok), var(--err) calc(var(--e) * 100%)) 16%, transparent),
+    0 6px calc((var(--t) + var(--e)) * 22px) -4px
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--ok), var(--err) calc(var(--e) * 100%)) calc((var(--t) + var(--e)) * 45%),
+        transparent
+      );
+  overflow: hidden;
+}
+
+.sl-otp__slot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gloss);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.sl-otp__digit {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-otp__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  color: transparent;
+  caret-color: transparent;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 16px; /* stops iOS zoom */
+  letter-spacing: 40px;
+  cursor: text;
+  z-index: 3;
+}
+
+/* --- button ----------------------------------------------------------------- */
+.sl-otp__btn {
+  position: relative;
+  height: 54px;
+  border-radius: 999px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  outline: none;
+  cursor: pointer;
+}
+
+.sl-otp__btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.1) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.sl-otp__btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--card-top), 0 0 0 5px var(--accent);
+}
+
+.sl-otp__link {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sl-otp__link:disabled {
+  color: var(--ink-3);
+  font-weight: 500;
+  cursor: default;
+}
+
+.sl-otp__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--ok-tint);
+  border: 1px solid color-mix(in srgb, var(--ok) 55%, transparent);
+  color: var(--ok-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 22px -10px color-mix(in srgb, var(--ok) 70%, transparent);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+
+.sl-otp[data-theme='dark'] .sl-otp__pill {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 22px -10px color-mix(in srgb, var(--ok) 50%, transparent);
+}
